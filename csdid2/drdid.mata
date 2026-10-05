@@ -968,11 +968,15 @@ void drdid::reg_rc() {
       real matrix w_ols_pre, wols_eX_pre, lin_rep_ols_pre
        
     w_ols_pre             = wvar :* (1 :- trt) :* (1 :- tmt)
+    // ixx00 and ixx01 come from ols_ipt_rc(), which scales the cell
+    // weights to mean one; the scores have to use the same scale
+    w_ols_pre             = w_ols_pre :/ mean(w_ols_pre)
             
     wols_eX_pre       = w_ols_pre :* (yvar :- y00) :* xvar
       lin_rep_ols_pre = wols_eX_pre * ixx00 * nn
       real matrix w_ols_post, wols_eX_post, lin_rep_ols_post
     w_ols_post             = wvar :* (1 :- trt) :* tmt
+    w_ols_post             = w_ols_post :/ mean(w_ols_post)
     wols_eX_post       = w_ols_post :* (yvar :- y01) :* xvar
     lin_rep_ols_post= wols_eX_post * ixx01 :* nn
      
